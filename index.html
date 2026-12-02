@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backend Monitor · Password Migration Lab</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="mark" aria-hidden="true">⌗</span> Backend Monitor</div>
+    <div class="monitor-nav">
+      <div class="environment" id="connection"><span></span><b>Connecting…</b></div>
+      <a href="/" target="northline-login">Open sign-in ↗</a>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div>
+        <h1>Password <em>migration</em></h1>
+        <p>Watch how the authentication server verifies credentials and updates SQLite.</p>
+      </div>
+      <form id="reset-form" class="reset">
+        <label for="group">Group order</label>
+        <div><input id="group" name="group" type="number" min="0" step="1" value="0" required>
+          <button type="submit" class="secondary">Reset demo</button></div>
+        <small id="profile">Loading fixture profile…</small>
+      </form>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="Presentation steps">
+      <button id="tab-migration" role="tab" aria-selected="true" aria-controls="migration">01 <span>Migration</span></button>
+      <button id="tab-cost" role="tab" aria-selected="false" aria-controls="cost" tabindex="-1">02 <span>Verification cost</span></button>
+      <button id="tab-access" role="tab" aria-selected="false" aria-controls="access" tabindex="-1">03 <span>Login protections</span></button>
+    </div>
+    <div id="notice" role="status" aria-live="polite" hidden></div>
+
+    <section id="migration" role="tabpanel" aria-labelledby="tab-migration">
+      <section class="panel latest" aria-live="polite">
+        <div class="panel-heading"><h2 id="latest-title">Waiting for backend events…</h2><time id="latest-time"></time></div>
+        <p id="latest-detail"></p>
+        <ol id="latest-stages" aria-label="Backend steps" hidden></ol>
+      </section>
+      <div class="metrics" aria-label="Current credential storage">
+        <div class="metric legacy"><span>Legacy MD5</span><strong id="count-md5">—</strong><small>Unsalted records</small></div>
+        <div class="metric wrapped"><span>Wrapped Argon2id</span><strong id="count-wrapped">—</strong><small>Interim protection</small></div>
+        <div class="metric direct"><span>Direct Argon2id</span><strong id="count-argon2id">—</strong><small>Salted password hashes</small></div>
+      </div>
+      <div class="columns">
+        <section class="panel workflow">
+          <h2>Migration walkthrough</h2>
+          <div class="step"><span class="number">1</span><div><h3>Alex signs in</h3><p>On the sign-in page, try a wrong password, then use Alex’s demo credentials. Watch the MD5 record upgrade.</p>
+          </div></div>
+          <div class="step"><span class="number">2</span><div><h3>Wrap dormant records</h3><p>Protect the stored MD5 digest with Argon2id while the user is away.</p>
+            <button type="button" class="secondary" data-action="wrap">Wrap dormant accounts</button>
+          </div></div>
+          <div class="step"><span class="number">3</span><div><h3>Sam returns</h3><p>Sign in as Sam to verify the wrapper and replace it with a direct password hash.</p>
+          </div></div>
+        </section>
+        <section class="panel ledger">
+          <div class="panel-heading"><h2>Credential records</h2><span>IN-MEMORY SQLITE</span></div>
+          <div class="table-scroll migration-table"><table>
+            <thead><tr><th scope="col">Account</th><th scope="col">Stored algorithm</th><th scope="col">Digest preview</th><th scope="col">Salt preview</th></tr></thead>
+            <tbody id="accounts"></tbody>
+          </table></div>
+          <div class="record-exports" aria-label="Export synthetic credential records">
+            <a class="secondary" href="/exports/credential-hashes.tsv" target="_blank" rel="noopener">Open full hash file ↗</a>
+            <a class="secondary" href="/exports/credentials.sqlite" download>Download SQLite snapshot</a>
+            <a class="secondary" href="/exports/hashcat-md5.txt" target="_blank" rel="noopener">Hashcat: MD5 (-m 0) ↗</a>
+            <a class="secondary" href="/exports/hashcat-argon2id.txt" target="_blank" rel="noopener">Hashcat: Argon2id (-m 34000) ↗</a>
+          </div>
+          <p class="caption">Wrapping protects new database snapshots. Previously exposed MD5 copies remain vulnerable.</p>
+        </section>
+      </div>
+      <section class="panel activity"><h2>Event history</h2><ol id="events"></ol></section>
+    </section>
+
+    <section id="cost" role="tabpanel" aria-labelledby="tab-cost" hidden>
+      <section class="panel experiment">
+        <div class="panel-heading"><h2>Measure one verification</h2><button class="primary" data-action="benchmark">Run local benchmark</button></div>
+        <p>Compare real CPU timings for the same known synthetic credential on this machine.</p>
+        <div class="metrics results">
+          <div class="metric legacy"><span>Unsalted MD5</span><strong id="md5-time">—</strong><small id="md5-samples">Median time per check</small></div>
+          <div class="metric direct"><span>Direct Argon2id</span><strong id="argon-time">—</strong><small id="argon-samples">Median time per check</small></div>
+          <div class="metric"><span>Local cost ratio</span><strong id="cost-ratio">—</strong><small>Argon2id time ÷ MD5 time</small></div>
+        </div>
+        <p class="caption">Median of five batches. Argon2id uses 64 MiB, three passes, four lanes and a 16-byte random salt. These timings measure local verification latency.</p>
+      </section>
+      <section class="panel experiment">
+        <h2>Same password, different salts</h2>
+        <p id="salt-result">Run the benchmark to compare independently salted records for the same credential.</p>
+      </section>
+      <section class="panel experiment">
+        <div class="panel-heading"><h2>Dictionary attack exposure</h2><button class="primary" data-action="crack">Run dictionary attack</button></div>
+        <p>Attack every legacy MD5 record, then the same built-in wordlist against one modern record, with a short time budget.</p>
+        <div class="metrics results">
+          <div class="metric legacy"><span>MD5 records cracked</span><strong id="crack-md5">—</strong><small id="crack-md5-detail">Run the attack</small></div>
+          <div class="metric direct"><span>Argon2id within budget</span><strong id="crack-argon">—</strong><small id="crack-argon-detail">Run the attack</small></div>
+        </div>
+        <p class="caption">This is a local CPU dictionary attack calibrated to this app's own Argon2id parameters, not a GPU Hashcat run. See <code>HASHCAT.md</code> to reproduce it with real Hashcat on real hardware, including the verified mode numbers.</p>
+      </section>
+    </section>
+
+    <section id="access" role="tabpanel" aria-labelledby="tab-access" hidden>
+      <section class="panel experiment">
+        <div class="panel-heading"><h2>Throttling and user wait</h2><span>SIMULATED TIME</span></div>
+        <p>Replay 18 failed attempts followed by a valid sign-in. The fixed scenarios run entirely in memory, but the same policy and numbers are enforced for real on the sign-in page's <code>/api/login</code> — try several wrong passwords there to see it.</p>
+        <div class="controls">
+          <button class="primary" data-action="simulate?scenario=single">Single source</button>
+          <button class="secondary" data-action="simulate?scenario=distributed">Distributed sources</button>
+          <button class="secondary" data-action="simulate?scenario=shared">Shared IP</button>
+        </div>
+        <p class="caption">Block an IP after 10 failures in 5 minutes. An account enters backoff after 5 failures in 15 minutes, starting at 2 seconds and capped at 30 seconds. Successful authentication clears account backoff.</p>
+        <div id="simulation" hidden>
+          <h3 id="scenario-label"></h3>
+          <div class="metrics results">
+            <div class="metric legacy"><span>Failures checked</span><strong id="checked">—</strong><small>Credential reached verification</small></div>
+            <div class="metric wrapped"><span>Attempts deferred</span><strong id="blocked">—</strong><small>Throttled or in backoff</small></div>
+            <div class="metric direct"><span>Valid user wait</span><strong id="wait">—</strong><small>User eventually signed in</small></div>
+          </div>
+          <p id="simulation-note"></p>
+          <div class="table-scroll simulation-table"><table>
+            <thead><tr><th scope="col">Time</th><th scope="col">Source</th><th scope="col">Account</th><th scope="col">Outcome</th><th scope="col">Delay</th></tr></thead>
+            <tbody id="attempts"></tbody>
+          </table></div>
+        </div>
+      </section>
+      <section class="panel experiment">
+        <h2>Production access boundary</h2>
+        <div class="architecture"><span>Web / mobile client</span><b>→</b><span>TLS · Auth API gateway</span><b>→</b><span>Private database</span></div>
+        <p>In the proposal, Redis tracks rate limits and private network rules restrict database access to authenticated gateway instances. This local demo keeps SQLite inside the server process.</p>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

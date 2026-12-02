@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Northline Workspace</title>
+  <link rel="stylesheet" href="/login.css">
+  <script type="module" src="/login.js"></script>
+</head>
+<body>
+  <main class="layout">
+    <section class="brand-panel" aria-label="Northline Workspace">
+      <div class="wordmark"><span class="logo" aria-hidden="true"></span> Northline</div>
+      <div class="brand-copy">
+        <p class="overline">NORTHLINE WORKSPACE</p>
+        <p class="headline">Your team.<br>Your workspace.</p>
+      </div>
+      <span class="brand-footer">Northline Workspace</span>
+    </section>
+    <section class="sign-in">
+      <header class="topbar">
+        <span class="mobile-brand"><span class="logo" aria-hidden="true"></span> Northline</span>
+        <a href="/monitor" target="northline-monitor">Open backend monitor <span aria-hidden="true">↗</span></a>
+      </header>
+      <div class="form-area">
+        <div id="login-panel">
+          <h1>Sign in</h1>
+          <p class="intro">Enter your details to access Northline Workspace.</p>
+          <form id="login-form">
+            <label for="email">Work email</label>
+            <input id="email" type="email" name="email" placeholder="you@example.com" autocomplete="username" maxlength="120" required>
+            <label for="password">Password</label>
+            <div class="password-field">
+              <input id="password" type="password" name="password" autocomplete="current-password" maxlength="128" required>
+              <button type="button" id="show-password" aria-controls="password" aria-pressed="false">Show</button>
+            </div>
+            <p id="message" class="message" role="alert" hidden></p>
+            <button type="submit" class="submit">Sign in <span aria-hidden="true">→</span></button>
+          </form>
+          <details class="fixtures">
+            <summary>Demo accounts</summary>
+            <p>Use a synthetic demo account for the presentation.</p>
+            <div class="fixture-actions">
+              <button type="button" data-account="alex">Fill Alex’s details</button>
+              <button type="button" data-account="sam">Fill Sam’s details</button>
+            </div>
+            <p>Both accounts use <code>demo-shared-password</code>.</p>
+          </details>
+        </div>
+        <div id="welcome-panel" hidden>
+          <span class="confirmation" aria-hidden="true">✓</span>
+          <h1 id="welcome-heading" tabindex="-1"></h1>
+          <p class="intro" id="welcome-email"></p>
+          <p class="signed-in-note">You signed in to the demo workspace.</p>
+          <button class="submit" type="button" id="return">Back to sign-in <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+      <footer class="footer">Presentation demo · Synthetic accounts only</footer>
+    </section>
+  </main>
+</body>
+</html>

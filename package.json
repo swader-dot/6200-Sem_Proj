@@ -1,0 +1,12 @@
+{
+  "name": "password-migration-demo",
+  "version": "1.3.1",
+  "private": true,
+  "description": "Demo of migrating unsalted MD5 password records to Argon2id without forcing resets.",
+  "type": "module",
+  "engines": { "node": ">=24.7" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  }
+}
